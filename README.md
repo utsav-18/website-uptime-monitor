@@ -1,10 +1,12 @@
 # Website Uptime & Performance Monitor
 
+**Live Demo:** https://website-uptime-kappa.vercel.app/
+
 A lightweight, frontend-only SaaS-style monitoring dashboard built as a college microproject using **React**, **Vite**, **Tailwind CSS**, **Recharts**, **Lucide React**, and browser **localStorage**.
 
 ## Features
 
-- **15 Preconfigured Public Websites**: Google, GitHub, Wikipedia, Amazon, Microsoft, YouTube, Netflix, Flipkart, Reddit, Stack Overflow, LinkedIn, Apple, Yahoo, Cloudflare, and Bing.
+- **20 Preconfigured Endpoints**: Includes 15 major public websites (Google, GitHub, Wikipedia, Amazon, Microsoft, YouTube, Netflix, Flipkart, Reddit, Stack Overflow, LinkedIn, Apple, Yahoo, Cloudflare, Bing), 3 simulated failing endpoints (`Campus Staging Portal`, `Legacy ERP Gateway`, `Payment Sandbox API`), and 2 CORS-restricted endpoints (`Partner Analytics Edge`, `Regional CDN Mirror`).
 - **Live Browser Monitoring**: Concurrent reachability checks with bounded concurrency (`5` at a time), `8s` request timeouts via `AbortController`, and browser-observed response time measurements.
 - **Honest CORS Handling**: Never treats CORS restrictions as website downtime and never fabricates HTTP status codes. Opaque cross-origin responses are classified as **Unknown / Restricted**, while determinate HTTP errors, timeouts, or unreachable hosts are marked **Offline**.
 - **Automatic Scheduled Checks**: Configurable interval (`1`, `5`, `15`, or `30` minutes; defaults to `30` minutes) with countdown timer and live progress bar.
@@ -16,7 +18,7 @@ A lightweight, frontend-only SaaS-style monitoring dashboard built as a college 
   - Time window filters (`Last Hour`, `24 Hours`, `7 Days`) and fastest/slowest website highlights
 - **Searchable & Sortable Monitoring Table**: Search, status filtering, sorting, favicons, individual check triggers, and add/remove website controls.
 - **Temporary Browser Storage (`localStorage`)**: Persists configurations, settings, and up to **7 days** of monitoring history (auto-pruned), with CSV export, history clearing, and full app reset.
-- **Academic Demo Mode**: Optional simulated 7-day dataset stored separately from real browser observations for classroom demonstrations.
+- **7-Day Simulated Telemetry Dataset**: Generates realistic 7-day monitoring records stored locally in browser `localStorage`, with the ability to regenerate simulated data or test custom URLs live.
 - **Dark & Light Themes**: Clean navy/charcoal dark SaaS aesthetic with light mode toggle.
 
 ## Setup Instructions
