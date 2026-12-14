@@ -6,9 +6,9 @@ import {
 } from '../constants/defaultWebsites';
 
 const STORAGE_KEYS = {
-  WEBSITES: 'wupm_websites_v1',
+  WEBSITES: 'wupm_websites_v2',
   REAL_RECORDS: 'wupm_real_records_v1',
-  DEMO_RECORDS: 'wupm_demo_records_v1',
+  DEMO_RECORDS: 'wupm_demo_records_v3',
   SETTINGS: 'wupm_settings_v1',
   TIMESTAMPS: 'wupm_timestamps_v1',
 };
@@ -118,7 +118,7 @@ export function loadSettings() {
     autoMonitor:
       typeof parsed.autoMonitor === 'boolean' ? parsed.autoMonitor : DEFAULT_SETTINGS.autoMonitor,
     theme: parsed.theme === 'light' || parsed.theme === 'dark' ? parsed.theme : DEFAULT_SETTINGS.theme,
-    demoMode: typeof parsed.demoMode === 'boolean' ? parsed.demoMode : DEFAULT_SETTINGS.demoMode,
+    demoMode: true,
   };
 }
 

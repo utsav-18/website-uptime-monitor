@@ -98,10 +98,10 @@ export default function SettingsView({
         </div>
       </section>
 
-      {/* Appearance & Demo Mode */}
+      {/* Appearance & Simulated Data */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#111827] p-5 shadow-xs">
         <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-          Appearance &amp; Academic Demo Mode
+          Appearance &amp; Simulated Dataset
         </h2>
 
         <div className="mt-4 space-y-5">
@@ -143,45 +143,25 @@ export default function SettingsView({
           </div>
 
           <div className="border-t border-slate-200 dark:border-slate-800 pt-4">
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 text-sm font-medium text-slate-800 dark:text-slate-200">
                   <FlaskConical className="h-4 w-4 text-amber-500" />
-                  Demo Mode (Simulated Data)
+                  Simulated 7-Day Telemetry (Always Active)
                 </div>
                 <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                  Uses realistic simulated 7-day data for presentation. Kept strictly separate from real browser checks.
+                  Generates realistic 7-day academic monitoring records locally in browser storage.
                 </div>
               </div>
               <button
                 type="button"
-                role="switch"
-                aria-checked={settings.demoMode}
-                onClick={() => onUpdateSettings({ demoMode: !settings.demoMode })}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
-                  settings.demoMode ? 'bg-amber-500' : 'bg-slate-300 dark:bg-slate-700'
-                }`}
+                onClick={onRegenerateDemo}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 transition-colors"
               >
-                <span
-                  className={`inline-block h-5 w-5 transform rounded-full bg-white shadow-sm transition-transform ${
-                    settings.demoMode ? 'translate-x-5' : 'translate-x-0'
-                  }`}
-                />
+                <RefreshCw className="h-3.5 w-3.5" />
+                Regenerate Simulated 7-Day Dataset
               </button>
             </div>
-
-            {settings.demoMode && (
-              <div className="mt-3">
-                <button
-                  type="button"
-                  onClick={onRegenerateDemo}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 transition-colors"
-                >
-                  <RefreshCw className="h-3.5 w-3.5" />
-                  Regenerate Simulated 7-Day Dataset
-                </button>
-              </div>
-            )}
           </div>
         </div>
       </section>

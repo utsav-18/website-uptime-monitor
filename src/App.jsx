@@ -62,7 +62,7 @@ export default function App() {
   const [toasts, setToasts] = useState([]);
 
   const isCheckingAllRef = useRef(false);
-  const initialMountCheckRef = useRef(false);
+  const demoSeededRef = useRef(false);
 
   const addToast = useCallback((message, type = 'info', detail = '') => {
     const id = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
@@ -97,15 +97,17 @@ export default function App() {
     saveTimestamps(timestamps);
   }, [timestamps]);
 
-  // Ensure Demo Mode always has a baseline simulated dataset when toggled on
+  // Seed baseline simulated 7-day dataset on initial load if storage is empty
   useEffect(() => {
-    if (settings.demoMode && demoRecords.length === 0) {
+    if (demoSeededRef.current) return;
+    demoSeededRef.current = true;
+    if (demoRecords.length === 0 && websites.length > 0) {
       const generated = generateSimulatedRecords(websites);
       setDemoRecords(generated);
       saveRecords(generated, true);
       setTimestamps((prev) => ({ ...prev, demoLastCheck: Date.now() }));
     }
-  }, [settings.demoMode, demoRecords.length, websites]);
+  }, [demoRecords.length, websites]);
 
   // 1-second clock tick for countdowns & relative timestamps
   useEffect(() => {
@@ -176,16 +178,6 @@ export default function App() {
     },
     [websites, settings.demoMode, settings.autoMonitor, settings.intervalMinutes, addToast]
   );
-
-  // Run one initial live check on first visit if no real records exist yet
-  useEffect(() => {
-    if (initialMountCheckRef.current) return;
-    initialMountCheckRef.current = true;
-
-    if (!settings.demoMode && realRecords.length === 0 && websites.length > 0) {
-      runAllChecks({ silent: true });
-    }
-  }, [settings.demoMode, realRecords.length, websites.length, runAllChecks]);
 
   // Automatic periodic monitoring scheduler
   useEffect(() => {
@@ -311,11 +303,11 @@ export default function App() {
       open: true,
       title: 'Restore Default Settings?',
       message:
-        'Restore monitoring interval (30 minutes), automatic monitoring (enabled), dark theme, and Demo Mode (off)? Your websites and history will not be deleted.',
+        'Restore monitoring interval (30 minutes), automatic monitoring (enabled), and dark theme? Your websites and history will not be deleted.',
       confirmLabel: 'Restore Settings',
       variant: 'primary',
       onConfirm: () => {
-        setSettings({ ...DEFAULT_SETTINGS });
+        setSettings({ ...DEFAULT_SETTINGS, demoMode: true });
         setConfirmState({ open: false });
         addToast('Default settings restored', 'success');
       },
@@ -327,37 +319,29 @@ export default function App() {
       open: true,
       title: 'Reset Application to Defaults?',
       message:
-        'This will restore the 15 preconfigured websites, reset all settings to defaults, and clear all live and simulated records stored in localStorage.',
+        'This will restore the 15 preconfigured websites, reset all settings to defaults, and regenerate a fresh 7-day simulated dataset.',
       confirmLabel: 'Reset Application',
       variant: 'danger',
       onConfirm: () => {
         resetAllStorage();
-        setWebsites(DEFAULT_WEBSITES.map((s) => ({ ...s })));
-        setSettings({ ...DEFAULT_SETTINGS });
+        const freshWebsites = DEFAULT_WEBSITES.map((s) => ({ ...s }));
+        const freshDemo = generateSimulatedRecords(freshWebsites);
+        const ts = Date.now();
+        setWebsites(freshWebsites);
+        setSettings({ ...DEFAULT_SETTINGS, demoMode: true });
         setRealRecords([]);
-        setDemoRecords([]);
-        setTimestamps({ realLastCheck: null, demoLastCheck: null });
+        setDemoRecords(freshDemo);
+        saveRecords(freshDemo, true);
+        setTimestamps({ realLastCheck: null, demoLastCheck: ts });
         setConfirmState({ open: false });
         addToast('Application reset to default configuration', 'success');
       },
     });
   }, [addToast]);
 
-  const handleUpdateSettings = useCallback(
-    (patch) => {
-      setSettings((prev) => ({ ...prev, ...patch }));
-      if ('demoMode' in patch) {
-        addToast(
-          patch.demoMode ? 'Demo Mode enabled' : 'Switched to Live Browser Monitoring',
-          'info',
-          patch.demoMode
-            ? 'Viewing simulated academic dataset (kept separate from real checks).'
-            : 'Showing your real browser-observed monitoring records.'
-        );
-      }
-    },
-    [addToast]
-  );
+  const handleUpdateSettings = useCallback((patch) => {
+    setSettings((prev) => ({ ...prev, ...patch, demoMode: true }));
+  }, []);
 
   const handleRegenerateDemo = useCallback(() => {
     const regenerated = generateSimulatedRecords(websites);
@@ -406,7 +390,6 @@ export default function App() {
         onSelectTab={setActiveTab}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
-        demoMode={settings.demoMode}
         autoMonitor={settings.autoMonitor}
         intervalMinutes={settings.intervalMinutes}
       />
@@ -422,8 +405,6 @@ export default function App() {
           isCheckingAll={isCheckingAll}
           checkProgress={checkProgress}
           onCheckAll={() => runAllChecks({ silent: false })}
-          demoMode={settings.demoMode}
-          onToggleDemoMode={() => handleUpdateSettings({ demoMode: !settings.demoMode })}
           theme={settings.theme}
           onToggleTheme={() =>
             handleUpdateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' })
@@ -438,14 +419,12 @@ export default function App() {
               timeRange={timeRange}
               onChangeTimeRange={setTimeRange}
               theme={settings.theme}
-              demoMode={settings.demoMode}
               lastCheckTime={activeLastCheck}
               nextCheckTime={nextCheckTime}
               autoMonitor={settings.autoMonitor}
               now={now}
               websites={websites}
               onNavigate={setActiveTab}
-              onToggleDemoMode={() => handleUpdateSettings({ demoMode: !settings.demoMode })}
             />
           )}
 

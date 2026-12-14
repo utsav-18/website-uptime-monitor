@@ -5,7 +5,6 @@ import {
   History,
   LayoutDashboard,
   Settings,
-  ShieldAlert,
   X,
 } from 'lucide-react';
 
@@ -22,7 +21,6 @@ export default function Sidebar({
   onSelectTab,
   mobileOpen,
   onCloseMobile,
-  demoMode,
   autoMonitor,
   intervalMinutes,
 }) {
@@ -83,18 +81,6 @@ export default function Sidebar({
 
       {/* Bottom Status Card */}
       <div className="space-y-2.5 px-1">
-        {demoMode && (
-          <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs">
-            <div className="flex items-center gap-1.5 font-semibold text-amber-600 dark:text-amber-400">
-              <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-              Demo Mode Active
-            </div>
-            <p className="mt-1 leading-relaxed text-amber-700/90 dark:text-amber-300/80">
-              Showing simulated records. Live browser checks remain separate.
-            </p>
-          </div>
-        )}
-
         <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3 text-xs">
           <div className="flex items-center justify-between">
             <span className="font-medium text-slate-600 dark:text-slate-300">

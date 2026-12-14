@@ -1,4 +1,4 @@
-import { ArrowRight, Clock, FlaskConical, Info, Timer } from 'lucide-react';
+import { ArrowRight, Clock, Timer } from 'lucide-react';
 import { formatCountdown, formatDateTime, formatMs } from '../utils/formatters';
 import ChartsSection from './ChartsSection';
 import StatusBadge from './StatusBadge';
@@ -11,59 +11,15 @@ export default function OverviewView({
   timeRange,
   onChangeTimeRange,
   theme,
-  demoMode,
   lastCheckTime,
   nextCheckTime,
   autoMonitor,
   now,
   websites,
   onNavigate,
-  onToggleDemoMode,
 }) {
   return (
     <div className="space-y-6">
-      {/* Mode / Browser Restriction Banner */}
-      {demoMode ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm">
-          <div className="flex items-start gap-2.5 text-amber-800 dark:text-amber-300">
-            <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-            <div>
-              <span className="font-semibold">Demo Mode (Simulated Data):</span>{' '}
-              Displaying simulated 7-day academic monitoring records. Live browser observations are stored separately and remain untouched.
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onToggleDemoMode}
-            className="rounded-lg border border-amber-500/30 bg-white/70 dark:bg-slate-900/70 px-3 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-300 hover:bg-white dark:hover:bg-slate-900 transition-colors"
-          >
-            Switch to Live Mode
-          </button>
-        </div>
-      ) : (
-        <div className="flex items-start gap-2.5 rounded-xl border border-blue-500/20 bg-blue-500/5 px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
-          <p className="leading-relaxed">
-            <span className="font-semibold text-slate-900 dark:text-slate-100">
-              Browser-Side Monitoring Notice:
-            </span>{' '}
-            Cross-origin websites that block CORS are classified as{' '}
-            <span className="font-medium text-amber-600 dark:text-amber-400">
-              Unknown / Restricted
-            </span>{' '}
-            (not offline), with opaque round-trip latency recorded and no fabricated HTTP status codes. Use{' '}
-            <button
-              type="button"
-              onClick={onToggleDemoMode}
-              className="font-semibold text-blue-600 dark:text-blue-400 underline-offset-2 hover:underline"
-            >
-              Demo Mode
-            </button>{' '}
-            for simulated full-telemetry classroom demonstrations.
-          </p>
-        </div>
-      )}
-
       {/* Compact Schedule Strip for smaller viewports */}
       <div className="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#111827] px-4 py-2.5 text-xs xl:hidden">
         <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
@@ -117,7 +73,18 @@ export default function OverviewView({
         </div>
 
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {websites.slice(0, 9).map((site) => {
+          {(() => {
+            const nonOnline = websites.filter((site) => {
+              const s = stats.latestMap.get(site.id)?.status;
+              return s === 'offline' || s === 'unknown';
+            });
+            const online = websites.filter((site) => {
+              const s = stats.latestMap.get(site.id)?.status;
+              return s !== 'offline' && s !== 'unknown';
+            });
+            const snapshot = [...online.slice(0, Math.max(4, 9 - nonOnline.length)), ...nonOnline].slice(0, 9);
+            return snapshot;
+          })().map((site) => {
             const latest = stats.latestMap.get(site.id);
             return (
               <div

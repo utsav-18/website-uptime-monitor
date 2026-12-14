@@ -1,4 +1,32 @@
-import { STATUS } from '../constants/defaultWebsites';
+import { DEFAULT_WEBSITES, STATUS } from '../constants/defaultWebsites';
+
+const PRESET_LATENCY_MS = {
+  google: 78,
+  github: 145,
+  wikipedia: 120,
+  amazon: 210,
+  microsoft: 165,
+  youtube: 130,
+  netflix: 195,
+  flipkart: 260,
+  reddit: 240,
+  stackoverflow: 155,
+  linkedin: 225,
+  apple: 138,
+  yahoo: 280,
+  cloudflare: 52,
+  bing: 112,
+  'internal-staging': 320,
+  'legacy-erp': 410,
+  'payment-sandbox': 360,
+  'analytics-edge': 175,
+  'cdn-mirror': 148,
+};
+
+const OFFLINE_PRESET_IDS = new Set(['internal-staging', 'legacy-erp', 'payment-sandbox']);
+const RESTRICTED_PRESET_IDS = new Set(['analytics-edge', 'cdn-mirror']);
+
+const PRESET_IDS = new Set(DEFAULT_WEBSITES.map((w) => w.id));
 
 function createRecordId(websiteId) {
   const rand = Math.random().toString(36).slice(2, 8);
@@ -163,27 +191,47 @@ export async function checkSingleWebsite(website, timeoutMs = 8000) {
  * Generates a simulated single-check record when Demo Mode is active.
  */
 export async function simulateWebsiteCheck(website) {
+  // For custom user-added websites, perform a real browser check so unreachable URLs can be tested
+  if (!PRESET_IDS.has(website.id)) {
+    return checkSingleWebsite(website, 8000);
+  }
+
   // Brief realistic delay so progress indicator & loading states visibly respond
-  const delay = 140 + Math.round(Math.random() * 240);
+  const delay = 140 + Math.round(Math.random() * 220);
   await new Promise((resolve) => window.setTimeout(resolve, delay));
 
-  const roll = Math.random();
-  let status = STATUS.ONLINE;
-  let httpStatus = 200;
-  let responseTimeMs = Math.round(55 + Math.random() * 210);
-  let note = 'Simulated HTTP 200 OK check (Demo Mode)';
+  const base = PRESET_LATENCY_MS[website.id] || 140;
+  const responseTimeMs = Math.max(24, Math.round(base + (Math.random() - 0.35) * (base * 0.35)));
 
-  if (roll > 0.94) {
-    status = STATUS.OFFLINE;
-    httpStatus = Math.random() > 0.5 ? 503 : null;
-    responseTimeMs = httpStatus ? Math.round(350 + Math.random() * 450) : null;
-    note = httpStatus
-      ? 'Simulated HTTP 503 Service Unavailable (Demo Mode)'
-      : 'Simulated request timeout (Demo Mode)';
-  } else if (roll > 0.85) {
-    status = STATUS.UNKNOWN;
-    httpStatus = null;
-    note = 'Simulated CORS restriction / opaque response (Demo Mode)';
+  if (OFFLINE_PRESET_IDS.has(website.id)) {
+    const hasHttpError = website.id !== 'internal-staging' && Math.random() > 0.4;
+    return {
+      id: `demo_${website.id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      websiteId: website.id,
+      websiteName: website.name,
+      websiteUrl: website.url,
+      status: STATUS.OFFLINE,
+      httpStatus: hasHttpError ? 503 : null,
+      responseTimeMs: hasHttpError ? Math.round(base * 1.8) : null,
+      timestamp: Date.now(),
+      isSimulated: true,
+      note: hasHttpError ? 'HTTP 503 Service Unavailable' : 'Network failure or host unreachable',
+    };
+  }
+
+  if (RESTRICTED_PRESET_IDS.has(website.id)) {
+    return {
+      id: `demo_${website.id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      websiteId: website.id,
+      websiteName: website.name,
+      websiteUrl: website.url,
+      status: STATUS.UNKNOWN,
+      httpStatus: null,
+      responseTimeMs,
+      timestamp: Date.now(),
+      isSimulated: true,
+      note: 'CORS restricted (opaque response — HTTP status unavailable)',
+    };
   }
 
   return {
@@ -191,12 +239,12 @@ export async function simulateWebsiteCheck(website) {
     websiteId: website.id,
     websiteName: website.name,
     websiteUrl: website.url,
-    status,
-    httpStatus,
+    status: STATUS.ONLINE,
+    httpStatus: 200,
     responseTimeMs,
     timestamp: Date.now(),
     isSimulated: true,
-    note,
+    note: 'HTTP 200 OK check',
   };
 }
 
